@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Formatura 3º Ano | 11 de Dezembro</title>
+  <link rel="icon" type="image/png" href="icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -57,7 +58,7 @@
       display: inline-block;
     }
 
-    /* TELA 1: ÁLBUM DE FOTOS DE INFÂNCIA */
+    /* TELA 1: ÁLBUM DE FOTOS DE INFÂNCIA (Adaptado para Celular e PC) */
     .photo-curtain-screen {
       position: fixed;
       inset: 0;
@@ -86,16 +87,16 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(2, 1fr);
-      gap: 1.5rem;
-      padding: 3rem;
-      opacity: 0.38;
+      gap: 1.2rem;
+      padding: 2rem;
+      opacity: 0.45;
       pointer-events: none;
       z-index: 1;
     }
 
     .polaroid-card {
       background: #fdfdfd;
-      padding: 8px 8px 24px 8px;
+      padding: 6px 6px 20px 6px;
       border-radius: 4px;
       box-shadow: 0 15px 35px rgba(0,0,0,0.6);
       display: flex;
@@ -116,13 +117,24 @@
 
     @keyframes floatPolaroid {
       0% { transform: translateY(0) rotate(var(--rot, 0deg)); }
-      100% { transform: translateY(-10px) rotate(calc(var(--rot, 0deg) + 2deg)); }
+      100% { transform: translateY(-8px) rotate(calc(var(--rot, 0deg) + 2deg)); }
+    }
+
+    /* Ajuste para exibir as polaroids de forma charmosa no celular */
+    @media (max-width: 768px) {
+      .polaroid-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        padding: 1rem;
+        opacity: 0.28;
+      }
+      .polaroid-card:nth-child(n+5) { display: none; }
     }
 
     .curtain-center-box {
       position: relative;
       z-index: 10;
-      background: rgba(7, 13, 31, 0.94);
+      background: rgba(7, 13, 31, 0.95);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border-gold);
       padding: 2.2rem 2rem;
@@ -208,7 +220,6 @@
         grid-template-columns: 1fr;
         gap: 1.5rem;
       }
-      .polaroid-grid { display: none; }
       body.locked { overflow: auto; height: auto; }
       .main-content { padding: 1.5rem 0.8rem; }
     }
@@ -324,6 +335,50 @@
       color: var(--text-muted);
     }
 
+    /* SEÇÃO DO MAPA E ENDEREÇO ESTILIZADA */
+    .map-section {
+      background: linear-gradient(160deg, var(--navy-mid) 0%, #050812 100%);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 14px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .map-section h3 {
+      color: var(--gold);
+      font-size: 1.4rem;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .map-section p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.7rem 1.4rem;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .map-btn:hover {
+      background: rgba(212, 175, 55, 0.3);
+    }
+
     .rsvp-section {
       background: linear-gradient(180deg, var(--navy-mid) 0%, #050812 100%);
       border: 1px solid var(--border-gold);
@@ -348,6 +403,10 @@
 
     .form-group {
       margin-bottom: 1rem;
+    }
+
+    textarea {
+      resize: none;
     }
 
     label {
@@ -597,7 +656,7 @@
 </head>
 <body class="locked">
 
-  <!-- TELA 1: ÁLBUM DE FOTOS DE INFÂNCIA -->
+  <!-- TELA 1: ÁLBUM DE FOTOS DE INFÂNCIA (Com suporte mobile) -->
   <div class="photo-curtain-screen" id="curtainScreen">
     <div class="polaroid-grid">
       <div class="polaroid-card" style="--rot: -4deg;"><img src="1.png" alt="Memória 1"></div>
@@ -666,8 +725,21 @@
                 <svg class="lucide" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                 Local
               </h3>
-              <p>Escola SESI<br><small>Avenida Kazumi Yoshimura, 430, Itapeva – SP</small></p>
+              <p>Escola SESI<br><small>Itapeva – SP</small></p>
             </div>
+          </div>
+
+          <!-- SEÇÃO DO MAPA E ENDEREÇO ESTILIZADA -->
+          <div class="map-section">
+            <h3>
+              <svg class="lucide" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+              Como Chegar
+            </h3>
+            <p>Avenida Kazumi Yoshimura, 430 - Itapeva, SP<br>Escola SESI</p>
+            <a href="https://maps.google.com/?q=Avenida+Kazumi+Yoshimura+430+Itapeva+SP" target="_blank" class="map-btn">
+              <svg class="lucide" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              Ver Localização no Mapa
+            </a>
           </div>
         </div>
 
@@ -768,9 +840,9 @@
 
   <script>
     // =========================================================================
-    // CONFIGURAÇÃO DO SUPABASE (Substitua pelas suas chaves do painel Supabase)
+    // CONFIGURAÇÃO DO SUPABASE
     // =========================================================================
-    const SUPABASE_URL = 'https://etxizveqpfxwmyfwfcjl.supabase.co';
+    const SUPABASE_URL = 'https://etxizveqfxwmyfwfcjl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_NirlQblJcuNkAmq2x3gLmw_X_18wze5';
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -816,7 +888,7 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    // RSVP - Salvando direto no Supabase
+    // RSVP - Salvando no Supabase
     var rsvpForm = document.getElementById("rsvpForm");
     var feedbackMsg = document.getElementById("feedbackMsg");
     var submitBtn = document.getElementById("submitBtn");

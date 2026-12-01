@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- SDK do Supabase via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-black: #04060a;
@@ -201,7 +203,6 @@
       align-items: start;
     }
 
-    /* Responsividade para Tablets e Celulares */
     @media (max-width: 950px) {
       .split-layout {
         grid-template-columns: 1fr;
@@ -297,9 +298,7 @@
     }
 
     @media (max-width: 600px) {
-      .details-grid {
-        grid-template-columns: 1fr;
-      }
+      .details-grid { grid-template-columns: 1fr; }
     }
 
     .detail-card {
@@ -308,10 +307,7 @@
       border-radius: 12px;
       padding: 1.2rem 0.8rem;
       text-align: center;
-      transition: border-color 0.3s;
     }
-
-    .detail-card:hover { border-color: var(--gold); }
 
     .detail-card h3 {
       color: var(--gold);
@@ -434,6 +430,9 @@
       margin-top: 0.5rem;
       opacity: 0.6;
       transition: opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .admin-trigger:hover {
@@ -529,7 +528,7 @@
 
     .delete-guest-btn:hover { background: rgba(231, 76, 60, 0.3); }
 
-    /* Modal de Confirmação Elegante */
+    /* Modal de Confirmação */
     .custom-confirm-overlay {
       display: none;
       position: fixed;
@@ -667,7 +666,7 @@
                 <svg class="lucide" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                 Local
               </h3>
-              <p>Espaço de Eventos<br><small>(Endereço)</small></p>
+              <p>Escola SESI<br><small>Avenida Kazumi Yoshimura, 430, Itapeva – SP</small></p>
             </div>
           </div>
         </div>
@@ -706,7 +705,7 @@
                 <textarea id="guestMessage" rows="2" placeholder="Escreva uma mensagem especial..."></textarea>
               </div>
 
-              <button type="submit" class="btn-primary">Enviar Confirmação</button>
+              <button type="submit" class="btn-primary" id="submitBtn">Enviar Confirmação</button>
               <div class="feedback-msg" id="feedbackMsg">
                 <svg class="lucide" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                 Sua resposta foi registrada com sucesso! Obrigado pelo carinho.
@@ -716,9 +715,10 @@
         </div>
 
         <footer>
-          <p>Com carinho, Formando(a) 2026 🎓</p>
+          <p>Com carinho, Formando(a) 2026</p>
           <button class="admin-trigger" id="openAdminBtn">
-            🔒 Área Restrita do Formando
+            <svg class="lucide" style="width: 14px; height: 14px;" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            Área Restrita do Formando
           </button>
         </footer>
 
@@ -749,12 +749,12 @@
           <button id="resetPassBtn" style="background:none; border:none; color:var(--text-muted); font-size:0.72rem; text-decoration:underline; cursor:pointer;">Alterar Senha</button>
         </div>
 
-        <div id="guestListContainer"></div>
+        <div id="guestListContainer">Carregando...</div>
       </div>
     </div>
   </div>
 
-  <!-- Modal de Confirmação Bonitinha -->
+  <!-- Modal de Confirmação -->
   <div class="custom-confirm-overlay" id="customConfirmModal">
     <div class="custom-confirm-box">
       <h3>Remover Convidado?</h3>
@@ -767,6 +767,16 @@
   </div>
 
   <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DO SUPABASE (Substitua pelas suas chaves do painel Supabase)
+    // =========================================================================
+    const SUPABASE_URL = 'https://etxizveqpfxwmyfwfcjl.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_NirlQblJcuNkAmq2x3gLmw_X_18wze5';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const TABLE_NAME = 'convidados';
+
+    // Abertura da cortina de fotos
     var curtainScreen = document.getElementById("curtainScreen");
     var openInvitationBtn = document.getElementById("openInvitationBtn");
     var mainContent = document.getElementById("mainContent");
@@ -777,6 +787,7 @@
       mainContent.classList.add("revealed");
     });
 
+    // Cronômetro
     var targetDate = new Date(2026, 11, 11, 19, 0, 0).getTime();
 
     function updateCountdown() {
@@ -787,7 +798,7 @@
       if (!countdownEl) return;
 
       if (diff <= 0) {
-        countdownEl.innerHTML = "<p style='color: var(--gold); font-size: 1.1rem;'>Chegou o grande dia! ✨</p>";
+        countdownEl.innerHTML = "<p style='color: var(--gold); font-size: 1.1rem;'>Chegou o grande dia!</p>";
         return;
       }
 
@@ -805,19 +816,17 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
+    // RSVP - Salvando direto no Supabase
     var rsvpForm = document.getElementById("rsvpForm");
     var feedbackMsg = document.getElementById("feedbackMsg");
+    var submitBtn = document.getElementById("submitBtn");
 
-    function getGuests() {
-      return JSON.parse(localStorage.getItem("graduation_guests") || "[]");
-    }
-
-    rsvpForm.addEventListener("submit", function (e) {
+    rsvpForm.addEventListener("submit", async function (e) {
       e.preventDefault();
-      var guests = getGuests();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Enviando...";
 
       var newEntry = {
-        id: Date.now() + Math.random(),
         name: document.getElementById("guestName").value.trim(),
         status: document.getElementById("guestStatus").value,
         companions: parseInt(document.getElementById("guestCompanions").value, 10),
@@ -825,8 +834,18 @@
         date: new Date().toLocaleDateString("pt-BR")
       };
 
-      guests.push(newEntry);
-      localStorage.setItem("graduation_guests", JSON.stringify(guests));
+      const { data, error } = await supabaseClient
+        .from(TABLE_NAME)
+        .insert([newEntry]);
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Enviar Confirmação";
+
+      if (error) {
+        alert("Erro ao enviar confirmação. Verifique suas chaves do Supabase.");
+        console.error(error);
+        return;
+      }
 
       rsvpForm.reset();
       feedbackMsg.style.display = "flex";
@@ -835,6 +854,7 @@
       }, 5000);
     });
 
+    // Painel Admin
     var openAdminBtn = document.getElementById("openAdminBtn");
     var closeAdminBtn = document.getElementById("closeAdminBtn");
     var adminModal = document.getElementById("adminModal");
@@ -911,12 +931,18 @@
       customConfirmModal.style.display = "flex";
     };
 
-    confirmDeleteBtn.addEventListener("click", function() {
+    confirmDeleteBtn.addEventListener("click", async function() {
       if (guestIdToDelete !== null) {
-        var guests = getGuests();
-        var filtered = guests.filter(function(g) { return g.id !== guestIdToDelete; });
-        localStorage.setItem("graduation_guests", JSON.stringify(filtered));
-        renderGuestList();
+        const { error } = await supabaseClient
+          .from(TABLE_NAME)
+          .delete()
+          .eq('id', guestIdToDelete);
+
+        if (error) {
+          alert("Erro ao excluir convidado.");
+        } else {
+          renderGuestList();
+        }
       }
       customConfirmModal.style.display = "none";
       guestIdToDelete = null;
@@ -927,27 +953,34 @@
       guestIdToDelete = null;
     });
 
-    function renderGuestList() {
-      var guests = getGuests();
+    async function renderGuestList() {
       var container = document.getElementById("guestListContainer");
       var totalEl = document.getElementById("totalConfirmed");
+      container.innerHTML = "Carregando convidados...";
+
+      const { data: guests, error } = await supabaseClient
+        .from(TABLE_NAME)
+        .select('*');
+
+      if (error) {
+        container.innerHTML = "<p style='color: #e74c3c;'>Erro ao carregar lista do banco de dados.</p>";
+        return;
+      }
 
       var totalPeople = 0;
       container.innerHTML = "";
 
-      if (guests.length === 0) {
+      if (!guests || guests.length === 0) {
         container.innerHTML = "<p style='color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 2rem 0;'>Nenhuma confirmação registrada ainda.</p>";
         totalEl.textContent = "0 pessoa(s)";
         return;
       }
 
       guests.forEach(function (g) {
-        var isGoing = g.status.indexOf("Sim") === 0;
+        var isGoing = g.status && g.status.indexOf("Sim") === 0;
         if (isGoing) {
           totalPeople += 1 + (g.companions || 0);
         }
-
-        var guestId = g.id || Math.random();
 
         var item = document.createElement("div");
         item.className = "guest-item";
@@ -962,7 +995,7 @@
             </div>
             ${g.message ? `<div style="margin-top: 5px; font-style: italic; color: #e2e8f0; font-size: 0.8rem;">"${g.message}"</div>` : ""}
           </div>
-          <button class="delete-guest-btn" onclick="deleteGuest(${guestId})" title="Remover convidado">
+          <button class="delete-guest-btn" onclick="deleteGuest(${g.id})" title="Remover convidado">
             <svg class="lucide" style="width: 15px; height: 15px; stroke: #e74c3c;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
           </button>
         `;
